@@ -158,32 +158,22 @@ E1 evaluates clean held-out SD v1.4. E2 evaluates clean ADM, BigGAN and Midjourn
 
 ## RunPod fallback
 
-Use a Secure Cloud RTX 6000 Ada Pod with an official PyTorch template, Python 3.10–3.12, and a 40 GB persistent volume mounted at /workspace. The volume accommodates the transfer archive, extracted data, project environment and outputs. Expose TCP port 22 and register the public SSH key of the machine that will connect or upload files. In VS Code, select Remote-SSH: Add New SSH Host and use the direct SSH command from the Pod's Connect panel. Open /workspace/cs523 after connecting. [RunPod Remote-SSH guide](https://www.runpod.io/blog/connect-vscode-to-runpod)
+Use a Secure Cloud RTX 6000 Ada Pod with an official PyTorch template, Python 3.10–3.12, and a 40 GB persistent volume at /workspace. Expose TCP port 22 and register your public SSH key. In VS Code, use Remote-SSH: Add New SSH Host with the direct SSH command from the Pod's Connect panel. [RunPod Remote-SSH guide](https://www.runpod.io/blog/connect-vscode-to-runpod)
 
-On castWave, build the transfer archive from the frozen inputs if the archive is missing. This reads the selected image paths and pinned model files and writes the archive and SHA-256 sidecar under .cache/runpod. The default output stays local and is ignored by Git.
-
-```bash
-.venv/bin/python -B scripts/pack_runpod.py
-```
-
-From castWave, use the external TCP port and public IP shown by RunPod to copy both files. Use an SSH identity registered with RunPod. The same persistent-volume files can be staged with the S3-compatible API in a supported data center before starting a GPU Pod. [RunPod transfer guide](https://www.runpod.io/blog/how-to-connect-to-your-pod-with-ssh-and-move-files-with-scp-and-filezilla) · [S3-compatible volumes](https://docs.runpod.io/storage/s3-api)
-
-```bash
-scp -P EXTERNAL_TCP_PORT .cache/runpod/cs523-transfer.tar \
-  .cache/runpod/cs523-transfer.tar.sha256 root@POD_PUBLIC_IP:/workspace/
-```
-
-Authenticate to the private project repository from the Pod and clone it to /workspace/cs523. Then run setup and start the experiment.
+Authenticate to the private GitHub repository on the Pod. Clone it on a fresh volume, or run git pull --ff-only from an existing clone, and open /workspace/cs523.
 
 ```bash
 git clone https://github.com/Sqv51/cs523-genimage-detectors.git /workspace/cs523
 cd /workspace/cs523
-bash scripts/runpod_setup.sh /workspace/cs523-transfer.tar
-bash scripts/runpod_run.sh
+bash scripts/runpod_setup.sh && bash scripts/runpod_run.sh
 tail -F logs/runpod-main.log
 ```
 
-Setup verifies the transfer checksum and frozen protocol hashes, installs project-local dependencies, and runs a CUDA tensor operation. The runner holds a project lock and survives SSH disconnects. Its log includes a short pilot speed benchmark, the main fit, test progress and an exit code. If the session stops, rerun the launcher from the same checkout and volume to resume using saved checkpoints and predictions. After completion, copy artifacts/main and logs/runpod-main.log back to your working machine.
+Setup without arguments downloads the original pinned GenImage Arrow shards from Hugging Face and restores the exact frozen 40,000-image main manifest and 500-image pilot. The repository carries only compressed selection metadata and manifests for this route. The downloader verifies each shard and selected image, retains about 11.89 GB of original images from 21.99 GB of source shards, and discards each completed temporary shard. It reuses verified files when restarted. Setup also prepares the pinned ResNet and CLIP weights, verifies the protocol hashes, and runs a CUDA tensor operation. Set CS523_DOWNLOAD_JOBS to limit concurrent transfers. [GenImage mirror](https://huggingface.co/datasets/nebula/GenImage-arrow/tree/3f4b9f921a673be09a93b335ed728cea0c6ecf33)
+
+The runner holds a project lock and survives SSH disconnects. Its log includes pilot throughput, main fitting, evaluation and an exit code. Rerun the launcher from the same checkout and volume to resume from saved checkpoints and predictions. After completion, copy artifacts/main and logs/runpod-main.log back to your working machine.
+
+For an existing offline transfer, keep the archive and its SHA-256 sidecar together and use bash scripts/runpod_setup.sh /workspace/cs523-transfer.tar. The castWave command .venv/bin/python -B scripts/pack_runpod.py recreates that archive if needed.
 
 ## Working manuscript
 

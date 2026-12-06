@@ -4,6 +4,7 @@ cd -- "$(dirname -- "$0")/.."
 
 if [[ "$*" == "--help" || "$*" == "-h" ]]; then
     printf 'Usage: bash scripts/runpod_setup.sh [PATH_TO_TRANSFER_TAR]\n'
+    printf 'With no archive argument, download the frozen inputs from the original sources.\n'
     exit
 fi
 if [[ $# -gt 1 ]]; then
@@ -12,6 +13,8 @@ if [[ $# -gt 1 ]]; then
 fi
 
 mkdir -p .cache/runpod .cache/tmp .cache/pip
+exec 8>.cache/runpod/setup.lock
+flock -n 8 || { printf 'A CS523 setup is already active.\n' >&2; exit 1; }
 export TMPDIR="$PWD/.cache/tmp" PIP_CACHE_DIR="$PWD/.cache/pip"
 export PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 
@@ -40,7 +43,6 @@ if [[ $# -eq 1 ]]; then
     fi
 fi
 
-sha256sum -c artifacts/main/frozen_checksums.sha256
 cs523_python="${CS523_PYTHON:-python3}"
 "$cs523_python" -c 'import sys; assert (3, 10) <= sys.version_info[:2] <= (3, 12), "Use Python 3.10–3.12"'
 if [[ ! -x .venv-cuda/bin/python ]]; then
@@ -54,3 +56,10 @@ export CUDA_CACHE_PATH="$PWD/.cache/nvidia"
 mkdir -p "$CUDA_CACHE_PATH"
 .venv-cuda/bin/python -B -c \
     'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0)); print(torch.ones(1, device="cuda:0").item())'
+
+if [[ $# -eq 0 ]]; then
+    export HF_HOME="$PWD/.cache/weights/hf-home" HF_HUB_DISABLE_XET=1
+    HF_HUB_OFFLINE=0 .venv-cuda/bin/python -B -u -m cs523.runpod_inputs \
+        --jobs "${CS523_DOWNLOAD_JOBS:-4}"
+fi
+sha256sum -c artifacts/main/frozen_checksums.sha256

@@ -74,7 +74,7 @@ def benchmark_rates(work, config, args):
     from threadpoolctl import threadpool_limits
 
     from .manifest import read_manifest
-    from .models import extract_features, load_resnet, make_feature_extractor, predict_resnet
+    from .models import _resnet, extract_features, load_resnet, make_feature_extractor, predict_resnet
 
     torch.set_num_threads(args.cpu_threads)
     by_label = {0: [], 1: []}
@@ -102,7 +102,12 @@ def benchmark_rates(work, config, args):
             if not conditions:
                 continue
             if method == "resnet":
-                model = load_resnet(args.pilot_dir / "models" / "resnet-42.pt", device=args.device)
+                checkpoint = args.pilot_dir / "models" / "resnet-42.pt"
+                if checkpoint.is_file():
+                    model = load_resnet(checkpoint, device=args.device)
+                else:
+                    model = _resnet(torch, pretrained=True).to(args.device)
+                    print("ETA ResNet timing uses the pinned ImageNet backbone.", flush=True)
                 predict_resnet(
                     model, rows[:batch_size], args.pilot_data_root, "clean", device=args.device, **settings
                 )
