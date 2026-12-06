@@ -1,0 +1,23 @@
+{
+  "methods": [
+    "fft",
+    "resnet",
+    "clip",
+    "majority"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs": 3,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "conditions": [
+    "clean",
+    "jpeg75",
+    "jpeg50",
+    "blur",
+    "downsample"
+  ]
+}

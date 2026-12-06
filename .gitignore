@@ -1,0 +1,9 @@
+.venv/
+.venv-cuda/
+.cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+/data/
+/artifacts/
+/logs/
