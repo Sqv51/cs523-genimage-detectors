@@ -1,0 +1,7 @@
+generator_a,generator_b,source_real_rows_a,source_real_rows_b,matching_source_byte_sha256s,matching_imagenet_filename_stems
+adm,biggan,6000,6000,0,0
+adm,midjourney,6000,6000,2,0
+adm,sd14,6000,6000,0,0
+biggan,midjourney,6000,6000,0,0
+biggan,sd14,6000,6000,1,0
+midjourney,sd14,6000,6000,1,0

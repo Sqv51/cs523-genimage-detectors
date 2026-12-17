@@ -1,0 +1,123 @@
+{
+  "batch_size": 32,
+  "conditions": [
+    "clean",
+    "jpeg75",
+    "jpeg50",
+    "blur",
+    "downsample"
+  ],
+  "epochs": 3,
+  "fit_stage": "fit",
+  "implementation": {
+    "images.py": "06b16596c843c7edbbbe0144e8ab80aefa215911220e84eea706f8d13ac4a90e",
+    "manifest.py": "d916aef655bcb21a67980ef60a80967bf68983dda3c7b0179cea3f5654901746",
+    "models.py": "344bba81d6c313beb22da633faaecbf9647e12c0b77238a9845354c6467f9047",
+    "run.py": "cb82f48c7029d0340cf1d53365bcd9ebcc303ac667862a72d4e87a5cc52e6e26"
+  },
+  "learning_rate": 0.001,
+  "manifest_sha256": "0fa4619d323d33a1d483560782c0e8b95c07d2c62fedd9fe25fe1aa450488280",
+  "methods": [
+    "fft",
+    "resnet",
+    "clip",
+    "majority"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "specifications": {
+    "clip": {
+      "classifier": "LogisticRegression(C=1, lbfgs, max_iter=2000)",
+      "deterministic_fit": true,
+      "feature": "L2-normalized projected visual embedding",
+      "feature_dimension": 512,
+      "method": "clip",
+      "normalization": {
+        "mean": [
+          0.48145466,
+          0.4578275,
+          0.40821073
+        ],
+        "std": [
+          0.26862954,
+          0.26130258,
+          0.27577711
+        ]
+      },
+      "positive_score": "Logistic regression probability of class 1",
+      "preprocessing": {
+        "blur": "Pillow GaussianBlur radius 1.5 px (standard deviation)",
+        "clean": "unchanged RGB crop",
+        "corruption_order": "after shared geometry and before detector-specific normalization",
+        "decode": "Pillow, EXIF orientation applied, convert to RGB",
+        "downsample": "224 -> 112 -> 224, Pillow bilinear both ways",
+        "geometry": "Pillow bilinear resize, shorter edge 224, then center crop 224 x 224",
+        "jpeg50": "Pillow JPEG quality 50, 4:2:0, baseline, optimize off",
+        "jpeg75": "Pillow JPEG quality 75, 4:2:0, baseline, optimize off"
+      },
+      "revision": "bfc19449bc6f18c54292b85378cbccc3ad91a24e",
+      "threshold": 0.5,
+      "weights": "openai/clip-vit-base-patch32",
+      "weights_format": "safetensors"
+    },
+    "fft": {
+      "classifier": "StandardScaler then LinearSVC(C=1, dual=False, max_iter=10000)",
+      "deterministic_fit": true,
+      "feature": "BT.601 RGB luminance; remove mean; fftshift(log1p(abs(fft2))); radial mean",
+      "feature_dimension": 48,
+      "method": "fft",
+      "normalization": "FFT luminance scaled to [0, 1]",
+      "positive_score": "LinearSVC decision margin for class 1",
+      "preprocessing": {
+        "blur": "Pillow GaussianBlur radius 1.5 px (standard deviation)",
+        "clean": "unchanged RGB crop",
+        "corruption_order": "after shared geometry and before detector-specific normalization",
+        "decode": "Pillow, EXIF orientation applied, convert to RGB",
+        "downsample": "224 -> 112 -> 224, Pillow bilinear both ways",
+        "geometry": "Pillow bilinear resize, shorter edge 224, then center crop 224 x 224",
+        "jpeg50": "Pillow JPEG quality 50, 4:2:0, baseline, optimize off",
+        "jpeg75": "Pillow JPEG quality 75, 4:2:0, baseline, optimize off"
+      },
+      "threshold": 0.0
+    },
+    "majority": {
+      "classifier": "Training majority; ties choose label 0",
+      "positive_score": "Constant training fraction of label 1"
+    },
+    "resnet": {
+      "checkpoint_rule": "Highest clean validation balanced accuracy, earliest ties",
+      "classifier": "Train 2048-to-2 linear head; Adam; cross-entropy",
+      "deterministic_fit": false,
+      "method": "resnet",
+      "normalization": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "positive_score": "Softmax probability of class 1",
+      "preprocessing": {
+        "blur": "Pillow GaussianBlur radius 1.5 px (standard deviation)",
+        "clean": "unchanged RGB crop",
+        "corruption_order": "after shared geometry and before detector-specific normalization",
+        "decode": "Pillow, EXIF orientation applied, convert to RGB",
+        "downsample": "224 -> 112 -> 224, Pillow bilinear both ways",
+        "geometry": "Pillow bilinear resize, shorter edge 224, then center crop 224 x 224",
+        "jpeg50": "Pillow JPEG quality 50, 4:2:0, baseline, optimize off",
+        "jpeg75": "Pillow JPEG quality 75, 4:2:0, baseline, optimize off"
+      },
+      "threshold": 0.5,
+      "url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+      "weights": "ResNet50_Weights.IMAGENET1K_V2"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "device": "cuda:0",
+  "examples": 5000,
+  "examples_per_second": 468.904434865204,
+  "includes_decoding": true,
+  "peak_gpu_allocated_bytes": 456055296,
+  "precision": "float32",
+  "seconds": 10.663153572939336
+}

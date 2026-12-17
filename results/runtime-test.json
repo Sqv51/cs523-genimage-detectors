@@ -1,0 +1,23 @@
+{
+  "cpu_threads": 6,
+  "cuda_visible_devices": null,
+  "data_root": "/workspace/cs523/data/genimage",
+  "device": "cuda:0",
+  "gpu": "NVIDIA RTX 6000 Ada Generation",
+  "host": "05450917fdd3",
+  "model_cache": "/workspace/cs523/.cache/weights",
+  "packages": {
+    "numpy": "1.26.4",
+    "pillow": "11.3.0",
+    "scikit-learn": "1.6.1",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "transformers": "4.57.6"
+  },
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "precision": "float32 model inference/training",
+  "processor": "x86_64",
+  "python": "/workspace/cs523/.venv-cuda/bin/python",
+  "torch_cuda": "12.4",
+  "workers": 4
+}

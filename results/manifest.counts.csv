@@ -1,0 +1,13 @@
+split,generator,label,count
+test,adm,0,2500
+test,adm,1,2500
+test,biggan,0,2500
+test,biggan,1,2500
+test,midjourney,0,2500
+test,midjourney,1,2500
+test,sd14,0,2500
+test,sd14,1,2500
+train,sd14,0,9000
+train,sd14,1,9000
+validation,sd14,0,1000
+validation,sd14,1,1000
